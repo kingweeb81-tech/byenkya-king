@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Byenkya King App</title>
+<title>Byenkya King App - SHARED</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <style>
 body { font-family: Arial; margin: 0; padding-bottom: 80px; text-align: center; background: linear-gradient(135deg, #0d001a, #1a0033, #001a33, #000000); }
 #bgCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
@@ -13,14 +15,12 @@ input, textarea { width: 90%; padding: 10px; margin: 8px 0; border-radius: 8px; 
 button { background: #25D366; color: white; border: none; padding: 10px 15px; border-radius: 8px; font-size: 15px; cursor: pointer; margin: 5px; }
 button.gray { background: #888; } button.black { background: black; } button.pink { background: #FF0080; } button.blue { background: #00BFFF; } button.red { background: #ff2e63; }
 .avatar { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid #FF00FF; background: #ddd; }
-.avatar-small { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
 .post-card { background: white; max-width: 400px; margin: 15px auto; border-radius: 15px; overflow: hidden; text-align: left; }
 .post-card img.main { width: 100%; }
 .post-card .head { display: flex; justify-content: space-between; align-items: center; padding: 10px; }
 .post-card .body { padding: 0 12px 12px 12px; }
 .actions { display: flex; gap: 5px; padding: 0 10px; flex-wrap: wrap; }
 .comment-box { padding: 10px; background: #f9f9f9; font-size: 14px; }
-.comment-box p { margin: 4px 0; }
 .user-row { display: flex; align-items: center; justify-content: space-between; background: white; padding: 10px; border-radius: 12px; max-width: 400px; margin: 8px auto; }
 .notif { background: white; max-width: 400px; margin: 8px auto; padding: 12px; border-radius: 12px; text-align: left; border-left: 4px solid #FF00FF; }
 .nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; border-top: 1px solid #ddd; }
@@ -31,9 +31,8 @@ button.gray { background: #888; } button.black { background: black; } button.pin
 </head>
 <body>
 <canvas id="bgCanvas"></canvas>
-<div class="top"><span>BYENKYA KING 👑</span><button onclick="showScreen('notif')">🔔 <span id="notifCount">0</span></button></div>
+<div class="top"><span>BYENKYA KING 👑 SHARED</span><button onclick="showScreen('notif')">🔔 <span id="notifCount">0</span></button></div>
 
-<!-- LOGIN -->
 <div id="loginScreen">
   <div class="box">
     <h2>Login / Create Account</h2>
@@ -43,33 +42,27 @@ button.gray { background: #888; } button.black { background: black; } button.pin
     <button onclick="signup()">Create Account</button>
     <button onclick="login()">Login</button>
     <p id="msg" style="color:red"></p>
+    <p style="font-size:12px;color:#888">Posts are SHARED for everyone!</p>
   </div>
 </div>
 
-<!-- HOME -->
 <div id="homeScreen" class="screen">
-  <p style="color:white">Home Feed 📸</p>
+  <p style="color:white">Home Feed 📸 - Everyone sees this!</p>
   <div id="feed"></div>
   <p id="noImages" style="color:white">No images yet. Go to Profile to post!</p>
 </div>
 
-<!-- SEARCH -->
 <div id="searchScreen" class="screen">
-  <div class="box">
-    <h2>🔍 Search Users</h2>
-    <input id="searchInput" placeholder="Search username..." oninput="searchUsers()">
-  </div>
+  <div class="box"><h2>🔍 Search Users</h2><input id="searchInput" placeholder="Search username..." oninput="searchUsers()"></div>
   <div id="searchResults"></div>
 </div>
 
-<!-- NOTIFICATIONS -->
 <div id="notifScreen" class="screen">
   <h3 style="color:white">🔔 Notifications</h3>
   <div id="notifList"></div>
   <button class="gray" onclick="clearNotifs()">Clear All</button>
 </div>
 
-<!-- PROFILE - POST IS NOW HERE -->
 <div id="profileScreen" class="screen">
   <div class="box">
     <img id="profilePic" class="avatar" src="https://via.placeholder.com/100?text=👤">
@@ -77,30 +70,20 @@ button.gray { background: #888; } button.black { background: black; } button.pin
     <p><b id="followersCount">0</b> Followers • <b id="followingCount">0</b> Following</p>
     <p id="bioText">No bio yet.</p>
     <input type="file" id="picInput" accept="image/*" onchange="changePic(event)" style="display:none">
-    <button class="black" onclick="document.getElementById('picInput').click()">Change Profile Picture</button>
-    <br><br>
-    <input id="bioInput" placeholder="Your bio">
-    <button onclick="saveBio()">Save Bio</button>
-    <hr>
-    <h3>📝 My Personal Text Box</h3>
-    <textarea id="personalBox" placeholder="Private notes only you see..." rows="3"></textarea>
-    <button onclick="savePersonal()">Save My Notes</button>
-    <p id="personalSaved" style="color:green;font-size:13px"></p>
-    <hr>
+    <button class="black" onclick="document.getElementById('picInput').click()">Change Profile Picture</button><br><br>
+    <input id="bioInput" placeholder="Your bio"><button onclick="saveBio()">Save Bio</button><hr>
+    <h3>📝 My Personal Text Box</h3><textarea id="personalBox" placeholder="Private notes only you see..." rows="3"></textarea>
+    <button onclick="savePersonal()">Save My Notes</button><p id="personalSaved" style="color:green;font-size:13px"></p><hr>
     <button class="gray" onclick="logout()">Logout</button>
   </div>
-
-  <!-- POST BOX INSIDE PROFILE -->
   <div class="box">
-    <h2>➕ New Post</h2>
+    <h2>➕ New Post (Everyone will see it)</h2>
     <textarea id="caption" placeholder="Write a caption..."></textarea>
-    <input type="file" id="imageInput" accept="image/*">
-    <br><br>
+    <input type="file" id="imageInput" accept="image/*"><br><br>
     <button onclick="postImage()">Post Image</button>
+    <p style="font-size:12px;color:#888">Tip: Use small photos, big photos are slow.</p>
   </div>
-
-  <h3 style="color:white">My Posts</h3>
-  <div class="box" id="myPosts"></div>
+  <h3 style="color:white">My Posts</h3><div class="box" id="myPosts"></div>
 </div>
 
 <div class="nav" id="bottomNav" style="display:none">
@@ -110,7 +93,21 @@ button.gray { background: #888; } button.black { background: black; } button.pin
 </div>
 
 <script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDyTTKNLLx_b_R-uUAGXtegA3yDgVFdStM",
+  authDomain: "byenkya-king-b7af4.firebaseapp.com",
+  databaseURL: "https://byenkya-king-b7af4-default-rtdb.firebaseio.com",
+  projectId: "byenkya-king-b7af4",
+  storageBucket: "byenkya-king-b7af4.firebasestorage.app",
+  messagingSenderId: "598411754565",
+  appId: "1:598411754565:web:46e6cd08851518957e372c",
+  measurementId: "G-R5RH80MB2S"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const postsRef = db.ref('posts');
 let currentUser = localStorage.getItem('loggedInUser') || "";
+let allPosts = [];
 function getUsers(){ return JSON.parse(localStorage.getItem('users')||'{}'); }
 function signup(){
   let u=document.getElementById('username').value.trim(); let p=document.getElementById('password').value;
@@ -118,19 +115,20 @@ function signup(){
   let users=getUsers(); if(users[u]){ document.getElementById('msg').innerText="Username taken!"; return; }
   users[u]=p; localStorage.setItem('users',JSON.stringify(users));
   document.getElementById('msg').style.color="green"; document.getElementById('msg').innerText="Created! Now click Login.";
+  db.ref('users/'+u).set({name:u});
 }
 function login(){
   let u=document.getElementById('username').value.trim(); let p=document.getElementById('password').value;
   let users=getUsers();
   if(users[u] && users[u]===p){ localStorage.setItem('loggedInUser',u); currentUser=u; enterApp(); }
-  else document.getElementById('msg').innerText="Wrong username or password!";
+  else document.getElementById('msg').innerText="Wrong username or password! Try Create Account first on this phone.";
 }
 function logout(){ localStorage.removeItem('loggedInUser'); location.reload(); }
 function enterApp(){
   document.getElementById('loginScreen').style.display="none";
   document.getElementById('bottomNav').style.display="flex";
   document.getElementById('profileName').innerText=currentUser;
-  loadProfile(); loadFeed(); updateNotifCount(); showScreen('home');
+  loadProfile(); listenToPosts(); updateNotifCount(); showScreen('home');
 }
 function showScreen(name){
   ['homeScreen','searchScreen','notifScreen','profileScreen'].forEach(id=>document.getElementById(id).classList.remove('show'));
@@ -140,48 +138,47 @@ function showScreen(name){
   if(name==='notif'){ document.getElementById('notifScreen').classList.add('show'); loadNotifs(); }
   if(name==='profile'){ document.getElementById('profileScreen').classList.add('show'); document.getElementById('btnProfile').classList.add('active'); loadMyPosts(); updateFollowCounts(); }
 }
-
-// NOTIFICATIONS
 function addNotif(toUser, text){
   if(toUser===currentUser) return;
   let n=JSON.parse(localStorage.getItem('notifs_'+toUser)||'[]');
   n.unshift({text:text, time: new Date().toLocaleString()});
   localStorage.setItem('notifs_'+toUser, JSON.stringify(n));
-  updateNotifCount();
+  db.ref('notifs/'+toUser).push({text:text, time: new Date().toLocaleString()});
 }
-function updateNotifCount(){
-  let n=JSON.parse(localStorage.getItem('notifs_'+currentUser)||'[]');
-  document.getElementById('notifCount').innerText=n.length;
-}
+function updateNotifCount(){ let n=JSON.parse(localStorage.getItem('notifs_'+currentUser)||'[]'); document.getElementById('notifCount').innerText=n.length; }
 function loadNotifs(){
-  let n=JSON.parse(localStorage.getItem('notifs_'+currentUser)||'[]');
-  let box=document.getElementById('notifList');
-  box.innerHTML = n.length ? "" : "<p style='color:white'>No notifications yet.</p>";
-  n.forEach(x=>{ box.innerHTML += `<div class="notif">${x.text}<br><small style="color:#888">${x.time}</small></div>`; });
+  db.ref('notifs/'+currentUser).once('value', snap=>{
+    let data=snap.val()||{};
+    let arr=Object.values(data).reverse();
+    let box=document.getElementById('notifList');
+    box.innerHTML = arr.length ? "" : "<p style='color:white'>No notifications yet.</p>";
+    arr.forEach(x=>{ box.innerHTML += `<div class="notif">${x.text}<br><small style="color:#888">${x.time}</small></div>`; });
+  });
 }
-function clearNotifs(){ localStorage.setItem('notifs_'+currentUser, JSON.stringify([])); updateNotifCount(); loadNotifs(); }
-
-// POSTS
-function getPosts(){ return JSON.parse(localStorage.getItem('posts')||'[]'); }
-function savePosts(p){ localStorage.setItem('posts',JSON.stringify(p)); }
+function clearNotifs(){ db.ref('notifs/'+currentUser).remove(); document.getElementById('notifList').innerHTML="<p style='color:white'>Cleared!</p>"; document.getElementById('notifCount').innerText="0"; }
+function listenToPosts(){
+  postsRef.on('value', snap=>{
+    let data=snap.val()||{};
+    allPosts=Object.keys(data).map(key=>({firebaseKey:key, ...data[key]})).reverse();
+    renderFeed(); loadMyPosts();
+  });
+}
 function postImage(){
   let caption=document.getElementById('caption').value;
   let file=document.getElementById('imageInput').files[0];
   if(!file){ alert("Choose an image!"); return; }
   let reader=new FileReader();
   reader.onload=function(e){
-    let posts=getPosts();
-    posts.unshift({id: Date.now(), name: currentUser, caption: caption, img: e.target.result, likes: [], comments: []});
-    savePosts(posts);
+    postsRef.push({name: currentUser, caption: caption, img: e.target.result, likes: {}, comments: {}, time: Date.now()});
     document.getElementById('caption').value=""; document.getElementById('imageInput').value="";
-    loadFeed(); loadMyPosts(); alert("Posted! Check Home.");
+    alert("Posted! EVERYONE can now see it!");
+    showScreen('home');
   };
   reader.readAsDataURL(file);
 }
-function deletePost(postId){
+function deletePost(firebaseKey){
   if(!confirm("Delete this post?")) return;
-  let posts=getPosts().filter(p=>p.id!==postId);
-  savePosts(posts); loadFeed(); loadMyPosts();
+  db.ref('posts/'+firebaseKey).remove();
 }
 function getFollowing(){ return JSON.parse(localStorage.getItem('following_'+currentUser)||'[]'); }
 function toggleFollow(targetUser){
@@ -190,69 +187,72 @@ function toggleFollow(targetUser){
   if(following.includes(targetUser)){ following=following.filter(u=>u!==targetUser); }
   else { following.push(targetUser); addNotif(targetUser, `@${currentUser} started following you ➕`); }
   localStorage.setItem('following_'+currentUser, JSON.stringify(following));
-  loadFeed(); searchUsers();
+  renderFeed(); searchUsers();
 }
-function toggleLike(postId){
-  let posts=getPosts(); let post=posts.find(p=>p.id===postId);
-  if(post.likes.includes(currentUser)){ post.likes=post.likes.filter(u=>u!==currentUser); }
-  else { post.likes.push(currentUser); addNotif(post.name, `@${currentUser} liked your photo ❤️`); }
-  savePosts(posts); loadFeed();
+function toggleLike(firebaseKey){
+  let post=allPosts.find(p=>p.firebaseKey===firebaseKey);
+  let likes=post.likes||{};
+  if(likes[currentUser]){ db.ref('posts/'+firebaseKey+'/likes/'+currentUser).remove(); }
+  else { db.ref('posts/'+firebaseKey+'/likes/'+currentUser).set(true); addNotif(post.name, `@${currentUser} liked your photo ❤️`); }
 }
-function addComment(postId){
-  let input=document.getElementById('comment-'+postId);
+function addComment(firebaseKey){
+  let input=document.getElementById('comment-'+firebaseKey);
   let text=input.value.trim(); if(!text) return;
-  let posts=getPosts(); let post=posts.find(p=>p.id===postId);
-  post.comments.push({user: currentUser, text: text});
+  let post=allPosts.find(p=>p.firebaseKey===firebaseKey);
+  db.ref('posts/'+firebaseKey+'/comments').push({user: currentUser, text: text});
   addNotif(post.name, `@${currentUser} commented: "${text}" 💬`);
-  savePosts(posts); loadFeed();
+  input.value="";
 }
-function loadFeed(){
-  let posts=getPosts(); let following=getFollowing();
+function renderFeed(){
+  let following=getFollowing();
   let feed=document.getElementById('feed');
-  document.getElementById('noImages').style.display = posts.length ? "none" : "block";
+  document.getElementById('noImages').style.display = allPosts.length ? "none" : "block";
   feed.innerHTML="";
-  posts.forEach(p=>{
-    let liked = p.likes.includes(currentUser);
-    let isFollowing = following.includes(p.name);
+  allPosts.forEach(p=>{
+    let likes=p.likes||{}; let comments=p.comments||{};
+    let likesCount=Object.keys(likes).length; let liked=!!likes[currentUser];
+    let commentsArr=Object.values(comments);
+    let isFollowing=following.includes(p.name);
     let followBtn = p.name===currentUser ? "" : `<button class="blue" onclick="toggleFollow('${p.name}')">${isFollowing ? '✅ Following' : '➕ Follow'}</button>`;
-    let deleteBtn = p.name===currentUser ? `<button class="red" onclick="deletePost(${p.id})">🗑️ Delete</button>` : "";
-    let commentsHTML = p.comments.map(c=>`<p><b>@${c.user}</b> ${c.text}</p>`).join('');
+    let deleteBtn = p.name===currentUser ? `<button class="red" onclick="deletePost('${p.firebaseKey}')">🗑️ Delete</button>` : "";
+    let commentsHTML = commentsArr.map(c=>`<p><b>@${c.user}</b> ${c.text}</p>`).join('');
     feed.innerHTML += `<div class="post-card">
       <div class="head"><b>@${p.name}</b><span>${followBtn} ${deleteBtn}</span></div>
       <img class="main" src="${p.img}">
-      <div class="actions"><button class="pink" onclick="toggleLike(${p.id})">${liked ? '❤️' : '🤍'} Like (${p.likes.length})</button><button onclick="document.getElementById('comment-${p.id}').focus()">💬 Comment (${p.comments.length})</button></div>
+      <div class="actions"><button class="pink" onclick="toggleLike('${p.firebaseKey}')">${liked ? '❤️' : '🤍'} Like (${likesCount})</button><button onclick="document.getElementById('comment-${p.firebaseKey}').focus()">💬 Comment (${commentsArr.length})</button></div>
       <div class="body"><b>@${p.name}</b> ${p.caption}</div>
-      <div class="comment-box">${commentsHTML}<input id="comment-${p.id}" placeholder="Write a comment..."><button onclick="addComment(${p.id})">Send</button></div>
+      <div class="comment-box">${commentsHTML}<input id="comment-${p.firebaseKey}" placeholder="Write a comment..."><button onclick="addComment('${p.firebaseKey}')">Send</button></div>
     </div>`;
   });
 }
 function loadMyPosts(){
-  let mine=getPosts().filter(p=>p.name===currentUser);
+  let mine=allPosts.filter(p=>p.name===currentUser);
   let box=document.getElementById('myPosts');
-  box.innerHTML = mine.length ? "" : "You haven't posted yet. Use the box above!";
-  mine.forEach(p=>{ box.innerHTML += `<img src="${p.img}" style="width:100%;border-radius:10px"><p>${p.caption} - ❤️ ${p.likes.length} • 💬 ${p.comments.length}</p><button class="red" onclick="deletePost(${p.id})">🗑️ Delete This Post</button><hr>`; });
+  box.innerHTML = mine.length ? "" : "You haven't posted yet.";
+  mine.forEach(p=>{
+    let likesCount=Object.keys(p.likes||{}).length; let commentsCount=Object.keys(p.comments||{}).length;
+    box.innerHTML += `<img src="${p.img}" style="width:100%;border-radius:10px"><p>${p.caption} - ❤️ ${likesCount} • 💬 ${commentsCount}</p><button class="red" onclick="deletePost('${p.firebaseKey}')">🗑️ Delete</button><hr>`;
+  });
 }
 function updateFollowCounts(){
-  let following=getFollowing(); let followers=0;
-  Object.keys(getUsers()).forEach(u=>{ let f=JSON.parse(localStorage.getItem('following_'+u)||'[]'); if(f.includes(currentUser)) followers++; });
-  document.getElementById('followersCount').innerText=followers;
-  document.getElementById('followingCount').innerText=following.length;
+  let following=getFollowing(); document.getElementById('followingCount').innerText=following.length;
+  document.getElementById('followersCount').innerText="—";
 }
-// SEARCH
 function searchUsers(){
   let q=(document.getElementById('searchInput')?.value||"").toLowerCase();
   let following=getFollowing();
-  let box=document.getElementById('searchResults'); box.innerHTML="";
-  Object.keys(getUsers()).forEach(u=>{
-    if(u===currentUser) return;
-    if(q && !u.toLowerCase().includes(q)) return;
-    let pic=localStorage.getItem('pic_'+u) || "https://via.placeholder.com/40?text=👤";
-    let isFollowing=following.includes(u);
-    box.innerHTML += `<div class="user-row"><span><img class="avatar-small" src="${pic}"> <b>@${u}</b></span><button class="${isFollowing?'gray':'blue'}" onclick="toggleFollow('${u}')">${isFollowing?'✅ Following':'➕ Follow'}</button></div>`;
+  let box=document.getElementById('searchResults');
+  db.ref('users').once('value', snap=>{
+    let users=snap.val()||{}; box.innerHTML="";
+    Object.keys(users).forEach(u=>{
+      if(u===currentUser) return;
+      if(q && !u.toLowerCase().includes(q)) return;
+      let isFollowing=following.includes(u);
+      box.innerHTML += `<div class="user-row"><b>@${u}</b><button class="${isFollowing?'gray':'blue'}" onclick="toggleFollow('${u}')">${isFollowing?'✅ Following':'➕ Follow'}</button></div>`;
+    });
+    if(box.innerHTML==="") box.innerHTML="<p style='color:white'>No users yet. Ask your friend to create an account!</p>";
   });
-  if(box.innerHTML==="") box.innerHTML="<p style='color:white'>No users found.</p>";
 }
-// PROFILE
 function loadProfile(){
   let bio=localStorage.getItem('bio_'+currentUser)||""; let pic=localStorage.getItem('pic_'+currentUser)||""; let personal=localStorage.getItem('personal_'+currentUser)||"";
   if(bio) document.getElementById('bioText').innerText=bio;
@@ -263,8 +263,6 @@ function saveBio(){ let b=document.getElementById('bioInput').value; localStorag
 function changePic(e){ let file=e.target.files[0]; let r=new FileReader(); r.onload=function(ev){ localStorage.setItem('pic_'+currentUser,ev.target.result); document.getElementById('profilePic').src=ev.target.result; }; r.readAsDataURL(file); }
 function savePersonal(){ localStorage.setItem('personal_'+currentUser, document.getElementById('personalBox').value); document.getElementById('personalSaved').innerText="Saved! Only you can see this."; }
 if(currentUser){ enterApp(); }
-
-// NEON BACKGROUND
 const canvas=document.getElementById('bgCanvas'); const ctx=canvas.getContext('2d');
 let mouse={x:-100,y:-100}; let bubbles=[];
 function resize(){ canvas.width=window.innerWidth; canvas.height=window.innerHeight; }
