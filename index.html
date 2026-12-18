@@ -167,12 +167,32 @@ function postImage(){
   let caption=document.getElementById('caption').value;
   let file=document.getElementById('imageInput').files[0];
   if(!file){ alert("Choose an image!"); return; }
+  alert("Uploading... please wait, compressing photo...");
   let reader=new FileReader();
   reader.onload=function(e){
-    postsRef.push({name: currentUser, caption: caption, img: e.target.result, likes: {}, comments: {}, time: Date.now()});
-    document.getElementById('caption').value=""; document.getElementById('imageInput').value="";
-    alert("Posted! EVERYONE can now see it!");
-    showScreen('home');
+    let img = new Image();
+    img.onload=function(){
+      // COMPRESS to max 800px wide so Firebase accepts it
+      let canvas=document.createElement('canvas');
+      let max=800;
+      let w=img.width, h=img.height;
+      if(w>max){ h=h*max/w; w=max; }
+      canvas.width=w; canvas.height=h;
+      canvas.getContext('2d').drawImage(img,0,0,w,h);
+      let smallImg = canvas.toDataURL('image/jpeg', 0.7);
+      console.log("Compressed size:", smallImg.length);
+
+      postsRef.push({name: currentUser, caption: caption, img: smallImg, likes: {}, comments: {}, time: Date.now()})
+      .then(()=>{
+        document.getElementById('caption').value=""; document.getElementById('imageInput').value="";
+        alert("Posted! EVERYONE can now see it!");
+        showScreen('home');
+      })
+      .catch((err)=>{
+        alert("FAILED! Photo still too big or Firebase error: " + err.message);
+      });
+    };
+    img.src=e.target.result;
   };
   reader.readAsDataURL(file);
 }
